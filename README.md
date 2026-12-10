@@ -1,73 +1,220 @@
-# PriceTool AI — Your First Tool-Using AI
 
-A minimal Python assistant that uses a real language model to request a local product-price lookup. The application executes the function and returns its result to the model. The catalog contains fictional demo prices in INR, not live retail prices. No custom model is trained.
+# PriceTool AI
 
-## Setup (Python 3.10+)
+An LLM-powered product price assistant that demonstrates real-world AI function calling using Python, Groq API, GPT-OSS 20B, and a local JSON database.
+
+## Project Overview
+
+PriceTool AI demonstrates how Large Language Models (LLMs) can interact with external tools and retrieve structured information instead of relying entirely on their internal knowledge.
+
+The application accepts a natural language query, allows the LLM to request a Python function, retrieves the relevant product price from a local JSON database, and generates a contextual response using the retrieved information.
+
+This project was developed as part of the "Your First Tool-Using AI" learning quest.
+
+## Features
+
+- Natural language query processing
+- Real LLM integration using Groq API
+- Structured AI function calling
+- Local JSON database integration
+- Dynamic product price retrieval
+- Case-insensitive product search
+- Unknown product handling
+- Secure API key management
+- Automated unit testing
+- Bounded function-calling loop
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| Groq API | LLM inference |
+| GPT-OSS 20B | Language model |
+| OpenAI Python SDK | API communication |
+| JSON | Local product database |
+| Python-dotenv | Environment variable management |
+| Unittest | Automated testing |
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[User Query] --> B[Groq LLM]
+    B --> C{Function Call Required?}
+    C -->|Yes| D[Python Function]
+    D --> E[Local JSON Database]
+    E --> F[Return Product Information]
+    F --> B
+    C -->|No| G[Final AI Response]
+```
+
+## How Function Calling Works
+
+1. The user enters a natural language question.
+2. The application sends the question and available function definitions to the LLM.
+3. The model identifies whether an external function is required.
+4. The model generates a structured function call containing the product name.
+5. Python executes the requested function.
+6. The function retrieves the product price from the local JSON database.
+7. The retrieved information is returned to the LLM.
+8. The LLM generates a final response using the retrieved information.
+
+The model does not directly execute Python code. The application manages function execution and returns the results to the model.
+
+## Project Structure
+
+```text
+price-tool-ai/
+├── app.py
+├── products.json
+├── requirements.txt
+├── test_app.py
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Ayushkumar2552/price-tool-ai.git
+cd price-tool-ai
+```
+
+Alternatively, download the repository as a ZIP file and extract it.
+
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
-Activate it: Windows PowerShell: `.venv\Scripts\Activate.ps1`; macOS/Linux: `source .venv/bin/activate`.
+
+Activate the virtual environment on Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+For Linux or macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
-Copy `.env.example` to `.env` and enter your own OpenAI API key from https://platform.openai.com/api-keys. API billing is separate from ChatGPT subscriptions. Never commit `.env`. The default model is `gpt-4.1-mini`; change `OPENAI_MODEL` if necessary to a Responses API model with function calling.
+
+### 4. Configure the API Key
+
+Create a Groq API key from:
+
+https://console.groq.com/keys
+
+Create a `.env` file in the project directory and add:
+
+```env
+GROQ_API_KEY=your_groq_api_key_here
+OPENAI_MODEL=openai/gpt-oss-20b
+```
+
+The application uses the OpenAI Python SDK with Groq's compatible API endpoint.
+
+Never upload your actual API key to GitHub.
+
+### 5. Run the Application
 
 ```bash
 python app.py
 ```
 
-## Tool-use loop, step by step
+## Example Execution
 
-1. **User input:** The user asks a natural-language question, such as “How much is a keyboard?”
-2. **Tool registration:** Python sends the prompt, instructions and JSON schema for `get_product_price` to the model. The schema specifies the function name and required string argument.
-3. **Model decision:** The model decides whether to request the function. It returns a structured function call with arguments and a call ID, rather than executing Python itself.
-4. **Local execution:** Python checks the function name, parses the arguments and invokes `get_product_price`. This reads `products.json` and returns a price or a not-found error.
-5. **Return tool output:** Python appends the model's output and a `function_call_output` containing the matching call ID and serialized result to the conversation history.
-6. **Final answer:** The model reads the result and generates a natural-language response. If another call is needed, the loop repeats, with a maximum of five model requests to avoid an infinite loop.
-
-```mermaid
-flowchart TD
- A[User question] --> B[AI model with tool schema]
- B --> C{Function requested?}
- C -->|Yes| D[Python validates and executes lookup]
- D --> E[Read products.json]
- E --> F[Return result with call ID]
- F --> B
- C -->|No| G[Final answer]
-```
-
-## Example output (illustrative, not a recorded API run)
+The following is an illustrative example of the application's output:
 
 ```text
-Ask a product price question: How much is a keyboard?
+Ask a product price question: What is the price of a keyboard?
+
 Tool requested: get_product_price {"product_name":"keyboard"}
-Tool result: {"product_name": "keyboard", "price": 1499, "currency": "INR"}
+
+Tool result: {"product_name":"keyboard","price":1499,"currency":"INR"}
+
 AI: The keyboard costs ₹1,499.
 ```
 
-## Tests
+## Sample Product Database
+
+| Product | Price (INR) |
+|---|---:|
+| Keyboard | ₹1,499 |
+| Mouse | ₹599 |
+| Monitor | ₹12,999 |
+| Headphones | ₹1,999 |
+| Webcam | ₹2,499 |
+
+## Automated Testing
+
+Run the unit tests using:
 
 ```bash
 python -m unittest -v
 ```
 
-Tests cover local lookup, missing products, the tool-call loop with mocked API responses, and a response without a tool call. The tests do not use API credits. Live API execution requires your key and has not been verified in the creation environment.
+The tests cover:
 
-## Publish on GitHub
+- Successful product retrieval
+- Unknown product handling
+- Function-calling workflow
+- Responses that do not require function execution
 
-Create an empty repository at https://github.com/new named `price-tool-ai`. Run these commands in this project directory (replace YOUR_USERNAME):
+The tests use mocked API responses where necessary and do not consume API credits.
 
-```bash
- git init
- git add .
- git commit -m "Build first tool-using AI assistant"
- git branch -M main
- git remote add origin https://github.com/YOUR_USERNAME/price-tool-ai.git
- git push -u origin main
-```
+## Key Learning Outcomes
 
-Verify the README appears on GitHub and run the live script before submitting the repository URL for the quest.
+Through this project, I explored:
 
-Reference: https://developers.openai.com/api/docs/guides/function-calling
+- LLM function-calling architecture
+- External tool integration with language models
+- Structured JSON schema definitions
+- API-based LLM inference
+- Dynamic data retrieval
+- AI tool execution workflows
+- Secure credential management
+- Automated testing of AI applications
+
+## Limitations
+
+- The product catalog contains fictional demonstration prices.
+- Prices are retrieved from a local database rather than live e-commerce platforms.
+- Internet connectivity and a valid Groq API key are required for live AI inference.
+- API usage is subject to provider limits.
+
+## Future Enhancements
+
+- Real-time product price retrieval through external APIs
+- PostgreSQL or Supabase database integration
+- Multiple tool support
+- Conversational memory
+- Streamlit-based user interface
+- Product comparison and recommendation system
+- Cloud deployment
+
+## Important Note
+
+This project is not a newly trained or fine-tuned AI model. It uses an existing Large Language Model and demonstrates how function calling enables AI systems to interact with external tools and structured data sources.
+
+## Author
+
+**Ayush Kumar**
+
+- GitHub: https://github.com/Ayushkumar2552
+- LinkedIn: https://www.linkedin.com/in/ayushkumar2552
+
+---
+
+Built to explore the transition from traditional conversational AI to tool-enabled AI systems.
